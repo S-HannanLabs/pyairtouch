@@ -8,7 +8,7 @@ import datetime
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from enum import Enum, auto
-from typing import Any, Protocol, runtime_checkable
+from typing import Any, Protocol
 
 # fmt: off
 __all__ = [
@@ -20,7 +20,7 @@ __all__ = [
 
     # API Interfaces
     "AirTouchSubscriber", "UpdateSubscriber",
-    "Zone", "ZoneControlMethodSwitching", "AirConditioner", "AirTouch"
+    "Zone", "AirConditioner", "AirTouch"
 ]
 # fmt: on
 
@@ -151,23 +151,6 @@ The subscriber will be passed the zone or AC ID that has been updated.
 """
 
 
-@runtime_checkable
-class ZoneControlMethodSwitching(Protocol):
-    """Optional capability for zones that support explicit method changes."""
-
-    async def set_control_method(self, method: ZoneControlMethod) -> None:
-        """Request a method change without changing power or setting values.
-
-        The updated method is reported by a subsequent zone status message.
-        A successful return does not confirm the change.
-
-        Raises:
-            ValueError: If the method is not supported for this zone.
-            TypeError: If method is not a ZoneControlMethod.
-        """
-        ...
-
-
 class Zone(Protocol):
     """Interface for a single zone in an AirTouch system."""
 
@@ -290,6 +273,20 @@ class Zone(Protocol):
 
         Args:
             open_percentage: The requested damper opening in the range [0, 100].
+        """
+        ...
+
+    async def set_control_method(self, method: ZoneControlMethod) -> None:
+        """Request a change to the zone's control method.
+
+        A valid request for the currently reported method has no effect.
+        Check `control_method` after a zone status update to confirm a change.
+
+        Raises:
+            ValueError: If temperature control is requested without a sensor,
+                or if the controller requires a target temperature and none
+                has been reported.
+            TypeError: If method is not a ZoneControlMethod.
         """
         ...
 

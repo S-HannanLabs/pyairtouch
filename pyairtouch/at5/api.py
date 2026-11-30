@@ -216,17 +216,17 @@ class At5Zone(pyairtouch.api.Zone):
             zone_setting=zone_ctrl_msg.ZoneDamperControl(open_percentage)
         )
 
+    @override
     async def set_control_method(
         self, method: pyairtouch.api.ZoneControlMethod
     ) -> None:
-        """Set the method using AirTouch 5's independent control-type field."""
         if not isinstance(method, pyairtouch.api.ZoneControlMethod):
             raise TypeError("method must be a ZoneControlMethod")
         if (
             method == pyairtouch.api.ZoneControlMethod.TEMPERATURE
             and not self.has_temp_sensor
         ):
-            raise ValueError("Changing control method requires a temperature sensor")
+            raise ValueError("Temperature control requires a temperature sensor")
         if method == self.control_method:
             return
         await self._send_zone_control_message(
